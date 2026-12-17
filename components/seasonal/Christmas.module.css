@@ -1,0 +1,150 @@
+/* ── Christmas decorations (on/off: lib/seasonal.ts) ─────────── */
+
+/* Holiday banner: pinned to the top of the fixed header (desktop),
+   just under it on phones where the header is only 70px tall. */
+.banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-height: 32px;
+  padding: 4px var(--container-pad);
+  background: #b3242f;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+}
+.bannerLink {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bannerLink:hover { color: #f3d38a; }
+.bannerShort { display: none; }
+
+@media (max-width: 640px) {
+  .banner {
+    top: 100%;
+    font-size: 13px;
+    min-height: 28px;
+    flex-wrap: nowrap;
+  }
+  .bannerLong { display: none; }
+  .bannerShort { display: inline; }
+}
+
+/* Santa hats */
+.hat {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+}
+.logoHat {
+  width: 19%;
+  left: -2%;
+  top: -34%;
+  transform: rotate(-14deg);
+}
+.whatsappHat {
+  width: 34px;
+  top: -16px;
+  right: -8px;
+  transform: rotate(18deg);
+}
+
+/* Hero: snow + garland, above the video overlay, under the text */
+.heroDecor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.garland {
+  position: absolute;
+  left: 0;
+  top: 34px;
+  width: 100%;
+  height: 40px;
+}
+.bulbs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 51px;
+  height: 0;
+}
+.bulb {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+  animation: xmasTwinkle 2.2s ease-in-out infinite;
+}
+@media (max-width: 640px) {
+  .garland { top: calc(var(--header-height) + 30px); }
+  .bulbs { top: calc(var(--header-height) + 47px); }
+}
+
+.flake {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  animation: xmasFall linear infinite;
+}
+
+/* Destination cards */
+.bow {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 8px;
+  z-index: 2;
+  width: 46px;
+  height: 36px;
+  pointer-events: none;
+}
+.cardBadge {
+  position: absolute;
+  top: 48px;
+  inset-inline-start: 16px;
+  z-index: 2;
+  background: #b3242f;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.holly {
+  display: inline-block;
+  width: 36px;
+  height: 33px;
+  margin-inline-start: 10px;
+  vertical-align: middle;
+}
+
+@keyframes xmasFall {
+  from { transform: translateY(-60vh); }
+  to { transform: translateY(60vh); }
+}
+@keyframes xmasTwinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flake, .bulb { animation: none; }
+}

@@ -1,5 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import styles from './WhatsAppButton.module.css';
+import { CHRISTMAS_THEME } from '@/lib/seasonal';
+import SantaHat from '@/components/seasonal/SantaHat';
+import xmas from '@/components/seasonal/Christmas.module.css';
 
 interface Props {
   phoneNumber?: string;
@@ -40,6 +43,7 @@ export default async function WhatsAppButton({
         />
       </svg>
       <span className={styles.tooltip}>WhatsApp</span>
+      {CHRISTMAS_THEME && <SantaHat className={xmas.whatsappHat} />}
     </a>
   );
 }

@@ -1,9 +1,12 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import styles from './Destinations.module.css';
+import { CHRISTMAS_THEME } from '@/lib/seasonal';
+import ChristmasCardDecor, { Holly } from '@/components/seasonal/ChristmasCardDecor';
+import { getChristmasCopy } from '@/components/seasonal/christmas-text';
 
 interface DestinationItem {
   slug: string;
@@ -14,6 +17,7 @@ interface DestinationItem {
 export default function Destinations({ destinations }: { destinations: DestinationItem[] }) {
   const t = useTranslations('homeDest');
   const tDest = useTranslations('destinations');
+  const xmasBadge = getChristmasCopy(useLocale()).badge;
 
   return (
     <section className={styles.section}>
@@ -23,6 +27,7 @@ export default function Destinations({ destinations }: { destinations: Destinati
             <h2 className="section-title">
               {t('titlePart1')}{' '}
               <span className="text-accent">{t('titleAccent')}</span>
+              {CHRISTMAS_THEME && <Holly />}
             </h2>
           </div>
           <Link href="/destinationen" className="btn btn--ghost">
@@ -53,6 +58,7 @@ export default function Destinations({ destinations }: { destinations: Destinati
                   <div className={styles.cardImg} style={{ background: 'var(--color-text-1)', width: '100%', height: '100%' }} />
                 )}
                 <h3 className={styles.cardName}>{dest.name}</h3>
+                {CHRISTMAS_THEME && <ChristmasCardDecor badge={i === 0 ? xmasBadge : undefined} />}
               </Link>
             ))
           )}

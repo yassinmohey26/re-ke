@@ -5,6 +5,10 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import FlagIcon from '@/components/ui/FlagIcon';
 import styles from './Header.module.css';
+import { CHRISTMAS_THEME } from '@/lib/seasonal';
+import ChristmasBanner from '@/components/seasonal/ChristmasBanner';
+import SantaHat from '@/components/seasonal/SantaHat';
+import xmas from '@/components/seasonal/Christmas.module.css';
 
 const LOCALES = [
   { code: 'de', label: 'DE' },
@@ -83,13 +87,20 @@ export default function HeaderClient() {
         .filter(Boolean)
         .join(' ')}
     >
+      {CHRISTMAS_THEME && <ChristmasBanner />}
       <div className={styles.inner}>
-        <Link href="/" className={styles.logo} aria-label={t('logoAlt')}>
+        <Link
+          href="/"
+          className={styles.logo}
+          aria-label={t('logoAlt')}
+          style={CHRISTMAS_THEME ? { position: 'relative' } : undefined}
+        >
           <img
             src="/hurghada-logo.png"
             alt={t('logoAlt')}
             className={styles.logoImg}
           />
+          {CHRISTMAS_THEME && <SantaHat className={xmas.logoHat} />}
         </Link>
 
         <nav className={styles.nav} aria-label={t('mainNav')}>

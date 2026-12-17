@@ -4,6 +4,8 @@ import { Link } from '@/i18n/navigation';
 import { useEffect, useRef } from 'react';
 import { KineticText } from '@/components/ui/kinetic-text';
 import styles from './Hero.module.css';
+import { CHRISTMAS_THEME } from '@/lib/seasonal';
+import ChristmasHeroDecor from '@/components/seasonal/ChristmasHeroDecor';
 
 interface TrustStat {
   number: string;
@@ -56,6 +58,7 @@ export default function Hero({
           <source src="/hero-video.mp4" type="video/mp4" />
         </video>
         <div className={styles.overlay} />
+        {CHRISTMAS_THEME && <ChristmasHeroDecor />}
       </div>
       <div className={styles.content}>
         <div className={styles.textBlock}>
