@@ -20,12 +20,12 @@ This rule covers all scripts that mutate the Supabase database or any other live
 # Session — Jul 30 2026: Translation Cleanup (German→Locale)
 
 ## Scripts
-- `scripts/translation-audit-huge.cjs` — multi-locale German word audit against Supabase
-- `scripts/fix-ar.cjs` — AR word-level replacements (22 rows)
-- `scripts/fix-ar-content.cjs` — AR title + sentence translation (21 rows)
-- `scripts/fix-ar-exact.cjs` — AR exact body matches (23 rows)
-- `scripts/fix-ar-last.cjs` — AR final stragglers (6 fields)
-- `scripts/fix-word-replacements.cjs` — FR/HU/RU universal word replacements
+- `scripts/one-off/translations/translation-audit-huge.cjs` — multi-locale German word audit against Supabase
+- `scripts/one-off/translations/fix-ar.cjs` — AR word-level replacements (22 rows)
+- `scripts/one-off/translations/fix-ar-content.cjs` — AR title + sentence translation (21 rows)
+- `scripts/one-off/translations/fix-ar-exact.cjs` — AR exact body matches (23 rows)
+- `scripts/one-off/translations/fix-ar-last.cjs` — AR final stragglers (6 fields)
+- `scripts/one-off/translations/fix-word-replacements.cjs` — FR/HU/RU universal word replacements
 
 ## Result
 | Locale | Before | After |
@@ -63,11 +63,11 @@ This rule covers all scripts that mutate the Supabase database or any other live
 Word-level replacements couldn't fully clean itineraries, so flagged tours got **full professional rewrites** of every itinerary step.
 
 ## Scripts
-- `scripts/itin_full_locale.cjs` — READ-ONLY dump of DE + locale itinerary for flagged tours → `{locale}_itin_full.json`
-- `scripts/itin_audit_locale.cjs <fr|hu|ru>` — READ-ONLY itinerary audit; has **per-locale native-word exclusions** (`fr`: `des`,`Tour`; `hu`: `mit`; `ru`: none)
-- `scripts/fix-fr-itineraries.cjs` — 22 FR full rewrites (flag `--apply`)
-- `scripts/fix-hu-itineraries.cjs` — 23 HU full rewrites (flag `--apply`)
-- `scripts/fix-ru-itineraries.cjs` — 21 RU full rewrites (flag `--execute`)
+- `scripts/one-off/translations/itin_full_locale.cjs` — READ-ONLY dump of DE + locale itinerary for flagged tours → `{locale}_itin_full.json`
+- `scripts/one-off/translations/itin_audit_locale.cjs <fr|hu|ru>` — READ-ONLY itinerary audit; has **per-locale native-word exclusions** (`fr`: `des`,`Tour`; `hu`: `mit`; `ru`: none)
+- `scripts/one-off/translations/fix-fr-itineraries.cjs` — 22 FR full rewrites (flag `--apply`)
+- `scripts/one-off/translations/fix-hu-itineraries.cjs` — 23 HU full rewrites (flag `--apply`)
+- `scripts/one-off/translations/fix-ru-itineraries.cjs` — 21 RU full rewrites (flag `--execute`)
 
 ## Data model notes
 - `content_translations.itinerary` is NULL — itineraries live in `content` (JSON array of `{title, content}` steps). Audits read `itinerary ?? content`.

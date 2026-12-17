@@ -37,10 +37,10 @@ The 27 tour/destination entities are sourced from `ar_translations.json` (human-
 
 ## Deliverables
 
-1. `supabase/generate_migration_v2.js` — Rewritten migration script (schema-driven, field-name mapping)
+1. `scripts/one-off/supabase/generate_migration_v2.js` — Rewritten migration script (schema-driven, field-name mapping)
 2. `supabase/migrations/003v2_fix_ar_content_translations.sql` — Corrected SQL migration (BEGIN/COMMIT transaction, 27 INSERT rows)
-3. `supabase/hash_map.json` — Content hash to table/row_id mapping (55 entries)
-4. `supabase/ar_translations.json` — Source of truth for all 27 AR translations
+3. `scripts/one-off/supabase/hash_map.json` — Content hash to table/row_id mapping (55 entries)
+4. `scripts/one-off/supabase/ar_translations.json` — Source of truth for all 27 AR translations
 
 ## Validation Results
 

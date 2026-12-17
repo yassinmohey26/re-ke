@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Archived one-off maintenance scripts (see scripts/README.md).
+    "scripts/one-off/**",
   ]),
 ]);
 
