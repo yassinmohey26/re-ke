@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { ArrowUpRight } from 'lucide-react';
 import NewsletterForm from '@/components/forms/NewsletterForm';
 import styles from './Footer.module.css';
+import { CHRISTMAS_THEME } from '@/lib/seasonal';
+import ChristmasFooterDecor from '@/components/seasonal/ChristmasFooterDecor';
 
 export default function FooterClient() {
   const t = useTranslations('footer');
@@ -25,6 +27,7 @@ export default function FooterClient() {
 
   return (
     <footer className={styles.footer}>
+      {CHRISTMAS_THEME && <ChristmasFooterDecor />}
       <div className={styles.inner}>
         {/* Brand Column */}
         <div className={styles.brand}>

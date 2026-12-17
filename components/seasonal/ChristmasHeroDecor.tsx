@@ -1,4 +1,5 @@
 import styles from './Christmas.module.css';
+import ChristmasFireworks from './ChristmasFireworks';
 
 // Deterministic pseudo-random values so server and client render the same.
 const rnd = (i: number, max: number) => (((i * 7919 + 104729) * 2654435761) % 4294967296) / 4294967296 * max;
@@ -43,6 +44,7 @@ export default function ChristmasHeroDecor() {
           style={{ left: f.left, top: f.top, width: f.size, height: f.size, animationDuration: f.duration, animationDelay: f.delay }}
         />
       ))}
+      <ChristmasFireworks />
     </div>
   );
 }
