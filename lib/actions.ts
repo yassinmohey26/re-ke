@@ -10,6 +10,16 @@ import { CheckoutPricingError, resolveServerCheckout } from '@/lib/checkout-pric
 import { parseChildDiscountRow } from '@/lib/child-discounts';
 import { getExtraText } from '@/lib/tour-extras';
 
+// Escapes customer-typed text before it is placed in an email's HTML.
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // ── Contact Form Action ───────────────────────────────────────────
 export async function submitContact(formData: FormData) {
   try {
@@ -98,6 +108,7 @@ export async function submitBooking(formData: FormData) {
       infants: Number(formData.get('infants')),
       message: formData.get('message'),
       hotelRegion: formData.get('hotelRegion') || undefined,
+      hotelName: formData.get('hotelName') || undefined,
       paymentOption: formData.get('paymentOption') || 'full',
       extrasJson: extrasJsonRaw ? String(extrasJsonRaw) : undefined,
       locale: formData.get('locale') || undefined,
@@ -164,7 +175,9 @@ export async function submitBooking(formData: FormData) {
     }
     const calculation = server.calculation;
     const finalTotal = calculation.subtotal + (transfer?.subtotal ?? 0);
-    const snapshot = { ...calculation, transfer, transferSubtotal: transfer?.subtotal ?? 0, quantities, locale: data.locale ?? 'de', legacyFallback: server.legacyFallback, depositPercent: 0.3, depositAmount: calculateDepositAmount(finalTotal) };
+    const customerMessage = typeof data.message === 'string' ? data.message.trim() : '';
+    const hotelName = data.hotelName ?? '';
+    const snapshot = { ...calculation, transfer, transferSubtotal: transfer?.subtotal ?? 0, quantities, locale: data.locale ?? 'de', legacyFallback: server.legacyFallback, depositPercent: 0.3, depositAmount: calculateDepositAmount(finalTotal), hotelName, hotelRegion: data.hotelRegion ?? '', customerMessage };
     const extras = calculation.extras;
     const { data: booking, error } = await supabase
       .from('bookings')
@@ -212,6 +225,8 @@ export async function submitBooking(formData: FormData) {
           <tr><td style="padding:8px;border:1px solid #ddd;font-weight:bold">Datum</td><td style="padding:8px;border:1px solid #ddd">${dateStr}</td></tr>
           <tr><td style="padding:8px;border:1px solid #ddd;font-weight:bold">Personen</td><td style="padding:8px;border:1px solid #ddd">${data.guests}</td></tr>
           ${extras.length ? `<tr><td style="padding:8px;border:1px solid #ddd;font-weight:bold">Extras</td><td style="padding:8px;border:1px solid #ddd">${extras.map(e => e.name).join(', ')}</td></tr>` : ''}
+          ${hotelName || data.hotelRegion ? `<tr><td style="padding:8px;border:1px solid #ddd;font-weight:bold">Hotel</td><td style="padding:8px;border:1px solid #ddd">${escapeHtml([hotelName, data.hotelRegion].filter(Boolean).join(' · '))}</td></tr>` : ''}
+          ${customerMessage ? `<tr><td style="padding:8px;border:1px solid #ddd;font-weight:bold">Nachricht</td><td style="padding:8px;border:1px solid #ddd;white-space:pre-wrap">${escapeHtml(customerMessage)}</td></tr>` : ''}
           <tr><td style="padding:8px;border:1px solid #ddd;font-weight:bold">Gesamtpreis</td><td style="padding:8px;border:1px solid #ddd">€${finalTotal.toFixed(2)}</td></tr>
           <tr><td style="padding:8px;border:1px solid #ddd;font-weight:bold">Buchungs-ID</td><td style="padding:8px;border:1px solid #ddd">#${booking.id}</td></tr>
         </table>

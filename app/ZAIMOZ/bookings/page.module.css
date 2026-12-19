@@ -222,3 +222,17 @@
   text-align: center;
   font-style: italic;
 }
+
+/* Hotel + customer note under a booking */
+.notesRow td {
+  padding-top: 0;
+  border-top: none;
+}
+
+.note {
+  margin: 4px 0;
+  font-size: 13px;
+  color: var(--color-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

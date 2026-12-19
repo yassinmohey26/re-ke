@@ -223,6 +223,8 @@ const translations = {
   bookingsDate: { de: 'Datum', en: 'Date', ru: 'Дата', ar: 'التاريخ', fr: 'Date', hu: 'Dátum' },
   bookingsGuests: { de: 'Gäste', en: 'Guests', ru: 'Гости', ar: 'الضيوف', fr: 'Invités', hu: 'Vendégek' },
   bookingsStatus: { de: 'Status', en: 'Status', ru: 'Статус', ar: 'الحالة', fr: 'Statut', hu: 'Állapot' },
+  bookingsHotel: { de: 'Hotel', en: 'Hotel', ru: 'Отель', ar: 'الفندق', fr: 'Hôtel', hu: 'Szálloda' },
+  bookingsMessage: { de: 'Nachricht', en: 'Message', ru: 'Сообщение', ar: 'الرسالة', fr: 'Message', hu: 'Üzenet' },
   bookingsCreated: { de: 'Erstellt', en: 'Created', ru: 'Создано', ar: 'أنشئ', fr: 'Créé', hu: 'Létrehozva' },
   statusPending: { de: 'Offen', en: 'Pending', ru: 'В ожидании', ar: 'قيد الانتظار', fr: 'En attente', hu: 'Függőben' },
   statusConfirmed: { de: 'Bestätigt', en: 'Confirmed', ru: 'Подтверждено', ar: 'مؤكد', fr: 'Confirmé', hu: 'Megerősítve' },

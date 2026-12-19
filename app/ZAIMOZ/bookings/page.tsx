@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useAdminLocale } from '../AdminLanguageContext';
 import styles from './page.module.css';
 
@@ -16,6 +16,22 @@ interface Booking {
   guests: number;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED' | 'REFUNDED' | 'PAYMENT_FAILED';
   created_at: string;
+  price_snapshot?: {
+    hotelName?: string;
+    hotelRegion?: string;
+    customerMessage?: string;
+  } | null;
+}
+
+// Hotel and customer note are kept in the booking's price snapshot.
+function getBookingNotes(booking: Booking) {
+  const snapshot = booking.price_snapshot ?? {};
+  const hotel = [snapshot.hotelName, snapshot.hotelRegion]
+    .map(value => (typeof value === 'string' ? value.trim() : ''))
+    .filter(Boolean)
+    .join(' · ');
+  const message = typeof snapshot.customerMessage === 'string' ? snapshot.customerMessage.trim() : '';
+  return { hotel, message };
 }
 
 export default function AdminBookingsPage() {
@@ -93,8 +109,10 @@ export default function AdminBookingsPage() {
               <tbody>
                 {bookings.map(booking => {
                   const status = STATUS_LABELS[booking.status];
+                  const notes = getBookingNotes(booking);
                   return (
-                    <tr key={booking.id}>
+                    <Fragment key={booking.id}>
+                    <tr>
                       <td className={styles.mono}>#{booking.id}</td>
                       <td className={styles.tourName}>{booking.tour_name}</td>
                       <td>{booking.first_name} {booking.last_name}</td>
@@ -127,6 +145,19 @@ export default function AdminBookingsPage() {
                         </div>
                       </td>
                     </tr>
+                    {(notes.hotel || notes.message) && (
+                      <tr className={styles.notesRow}>
+                        <td colSpan={9}>
+                          {notes.hotel && (
+                            <p className={styles.note}><strong>{t('bookingsHotel')}:</strong> {notes.hotel}</p>
+                          )}
+                          {notes.message && (
+                            <p className={styles.note}><strong>{t('bookingsMessage')}:</strong> {notes.message}</p>
+                          )}
+                        </td>
+                      </tr>
+                    )}
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -137,6 +168,7 @@ export default function AdminBookingsPage() {
           <div className={styles.mobileCardList}>
             {bookings.map(booking => {
               const status = STATUS_LABELS[booking.status];
+              const notes = getBookingNotes(booking);
               return (
                 <div key={booking.id} className={styles.mobileCard}>
                   <p className={styles.mobileCardName}>
@@ -173,6 +205,13 @@ export default function AdminBookingsPage() {
                       <span className={styles.mobileCardMetaValue}>{new Date(booking.created_at).toLocaleDateString(dateLocale)}</span>
                     </div>
                   </div>
+
+                  {notes.hotel && (
+                    <p className={styles.note}><strong>{t('bookingsHotel')}:</strong> {notes.hotel}</p>
+                  )}
+                  {notes.message && (
+                    <p className={styles.note}><strong>{t('bookingsMessage')}:</strong> {notes.message}</p>
+                  )}
 
                   <div className={styles.mobileCardStatusRow}>
                     <select

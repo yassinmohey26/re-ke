@@ -91,6 +91,7 @@ export const bookingSchema = z.object({
   infants: z.number().int().min(0).max(20),
   message: z.string().max(2000).optional().or(z.literal('')),
   hotelRegion: z.string().max(40).optional(),
+  hotelName: z.string().trim().max(120).optional().or(z.literal('')),
   extrasJson: z.string().optional(),
   paymentOption: z.enum(['full', 'deposit']).transform(val => val ?? 'full'),
   locale: z.enum(['de', 'en', 'fr', 'hu', 'ru', 'ar']).optional(),

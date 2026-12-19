@@ -140,6 +140,8 @@ export async function POST(request: NextRequest) {
       transfer: transfer,
       transferSubtotal: transfer?.subtotal ?? 0,
       hotelName: data.hotelName ?? '',
+      hotelRegion: data.hotelRegion ?? '',
+      customerMessage: typeof data.message === 'string' ? data.message.trim() : '',
       quantities: { adult: data.adults, child: data.children, infant: data.infants },
       locale: data.locale ?? 'de',
       legacyFallback: server.legacyFallback,

@@ -560,6 +560,7 @@ export default function BookingForm({
           paymentOption={paymentOption}
           hotelRegion={hotelRegion}
           hotelName={hotelName}
+          message={watch('message') || ''}
           extraIds={selectedExtras.map((extra) => extra.id)}
           locale={locale}
           disabled={isPending || guestsTotal < 1}

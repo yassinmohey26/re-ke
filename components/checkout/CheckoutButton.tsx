@@ -18,6 +18,7 @@ interface CheckoutButtonProps {
   paymentOption?: 'full' | 'deposit';
   hotelRegion?: string;
   hotelName?: string;
+  message?: string;
   extraIds?: string[];
   locale?: string;
   disabled?: boolean;
@@ -37,6 +38,7 @@ export default function CheckoutButton({
   paymentOption = 'full',
   hotelRegion,
   hotelName,
+  message,
   extraIds = [],
   locale,
   disabled = false,
@@ -69,6 +71,7 @@ export default function CheckoutButton({
           extraIds,
           hotelRegion: hotelRegion || undefined,
           hotelName: hotelName || undefined,
+          message: message || undefined,
           paymentOption,
           firstName,
           lastName,
