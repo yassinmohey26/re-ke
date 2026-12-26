@@ -7,6 +7,7 @@ import {
 } from './participant-pricing';
 import { getTourPricingTiers, resolveTourUnitPrices } from './tour-pricing';
 import type { TourChildDiscount } from './child-discounts';
+import { parseDiscount } from './tour-discount';
 
 // Pure, dependency-free checkout pricing rules for the Stripe checkout route.
 // Every input is a server-loaded database row: the browser's totals, unit
@@ -29,12 +30,8 @@ export interface TourPricingRow {
   price: number | string | null;
   max_guests: number | null;
   description?: string | null;
-  discount?: {
-    active: boolean;
-    percentage: number;
-    tierPrices?: (number | null)[];
-    pricingTiers?: { min: number; max: number; price: number }[];
-  } | null;
+  /** Raw `tours.discount` column. */
+  discount?: unknown;
 }
 
 export interface ApprovedExtraRow {
@@ -79,12 +76,13 @@ export function resolveParticipantPrices(
   childDiscountRows: TourChildDiscount[] = [],
 ): { prices: Partial<Record<ParticipantType, ParticipantPrice>>; legacyFallback: boolean } {
   const structured = normalizeParticipantPrices(participantRows ?? []);
-  const groupTiers = getTourPricingTiers(tour.discount, tour.description);
+  const discount = parseDiscount(tour.discount);
+  const groupTiers = getTourPricingTiers(discount, tour.description);
   const unitPrices = resolveTourUnitPrices({
     basePrice: tour.price == null ? null : Number(tour.price),
     adultCount: quantities.adult,
     groupTiers,
-    discount: tour.discount,
+    discount,
     participantPrices: structured,
     childDiscounts: childDiscountRows,
   });

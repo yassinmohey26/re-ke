@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAdminLocale } from '../AdminLanguageContext';
 import LocalePicker from '@/components/admin/LocalePicker';
+import { formatMoney } from '@/lib/tour-discount';
+import type { TourStartingPrice } from '@/lib/tour-pricing';
 import styles from './page.module.css';
 
 interface Tour {
@@ -18,6 +20,7 @@ interface Tour {
   active: boolean;
   sort_order?: number;
   adminMeta?: {
+    startingPrice: TourStartingPrice | null;
     translationStatus: Record<AdminLocaleCode, boolean>;
     completeness: {
       percent: number;
@@ -139,6 +142,17 @@ export default function AdminToursPage() {
     return matchSearch && matchCategory;
   });
 
+  function renderPrice(tour: Tour) {
+    const sale = tour.adminMeta?.startingPrice;
+    if (!sale?.hasSale) return tour.price ? `€${tour.price}` : t('onRequest');
+    return (
+      <span className={styles.salePrice}>
+        <s>€{formatMoney(sale.original)}</s>{' '}
+        <strong>€{formatMoney(sale.price)}</strong>
+      </span>
+    );
+  }
+
   function renderCompleteness(tour: Tour) {
     const completeness = tour.adminMeta?.completeness;
     const percent = completeness?.percent ?? 0;
@@ -242,7 +256,7 @@ export default function AdminToursPage() {
                       <span className={styles.badge}>{categoryMap[tour.category] || tour.category}</span>
                     </td>
                     <td>{tour.destination}</td>
-                    <td>{tour.price ? `€${tour.price}` : t('onRequest')}</td>
+                    <td>{renderPrice(tour)}</td>
                     <td>
                       {renderCompleteness(tour)}
                     </td>
@@ -342,7 +356,7 @@ export default function AdminToursPage() {
                   </div>
                   <div className={styles.mobileCardMetaItem}>
                     <span className={styles.mobileCardMetaLabel}>{t('colPrice')}</span>
-                    <span className={styles.mobileCardMetaValue}>{tour.price ? `€${tour.price}` : t('onRequest')}</span>
+                    <span className={styles.mobileCardMetaValue}>{renderPrice(tour)}</span>
                   </div>
                 </div>
 

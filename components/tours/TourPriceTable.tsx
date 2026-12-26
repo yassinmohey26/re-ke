@@ -3,6 +3,7 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import { useTourBooking } from './TourBookingContext';
+import { formatMoney } from '@/lib/tour-discount';
 import styles from '@/app/[locale]/(marketing)/touren/[slug]/page.module.css';
 
 interface Props {
@@ -20,10 +21,10 @@ export default function TourPriceTable({ duration, meetingPoint, category, categ
   if (salePricePerPerson != null) {
     if (hasSale && pricePerPerson != null) {
       priceDisplay = (
-        <><span className={styles.saleOriginalPrice}>{pricePerPerson} EUR</span> <span className={styles.salePrice}>{salePricePerPerson} EUR</span></>
+        <><span className={styles.saleOriginalPrice}>{formatMoney(pricePerPerson)} EUR</span> <span className={styles.salePrice}>{formatMoney(salePricePerPerson)} EUR</span></>
       );
     } else {
-      priceDisplay = `${salePricePerPerson} EUR`;
+      priceDisplay = `${formatMoney(salePricePerPerson)} EUR`;
     }
   }
 

@@ -1,17 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAdminLocale } from '../AdminLanguageContext';
 import GalleryUpload from '@/components/admin/GalleryUpload';
 import FAQManager from '@/components/admin/FAQManager';
 import ExtrasManager from './ExtrasManager';
 import ItineraryManager from './ItineraryManager';
-import ChildDiscountManager, { ChildDiscountEditor, type ChildDiscountFormTier } from './ChildDiscountManager';
+import ChildDiscountManager, { ChildDiscountEditor, childTierToRow, type ChildDiscountFormTier } from './ChildDiscountManager';
 import { stripPricingTable, buildPricingTable } from '@/lib/pricing-table';
 import { getTourPricingTiers } from '@/lib/tour-pricing';
 import type { PricingTier } from '@/lib/pricing-table';
-import type { Discount } from '@/lib/data/tours';
+import { parseDiscount, type TourDiscount } from '@/lib/tour-discount';
+import DiscountEditor, { cleanDiscount, getDiscountProblem, initDiscountForm, type DiscountPricingInput } from './DiscountEditor';
 import styles from './TourForm.module.css';
 
 interface TourFormProps {
@@ -109,22 +110,9 @@ export default function TourForm({ initialData, onSave, saving }: TourFormProps)
     return getTourPricingTiers(initialData?.discount, initialData?.rawDescription ?? initialData?.description);
   });
 
-  function parseDiscountInit(val: unknown): Discount {
-    if (!val) return { active: false, percentage: 0 };
-    if (typeof val === 'object' && val !== null) {
-      const d = val as Discount;
-      return {
-        active: d.active === true,
-        percentage: d.percentage ?? 0,
-        tierPrices: d.tierPrices,
-        pricingTiers: d.pricingTiers, // preserve so it survives a save roundtrip
-      };
-    }
-    return { active: false, percentage: 0 };
-  }
-
-  const [discount, setDiscount] = useState<Discount>(() => parseDiscountInit(initialData?.discount));
-  const [showDiscount, setShowDiscount] = useState(() => discount.active);
+  const [discount, setDiscount] = useState<TourDiscount>(() => initDiscountForm(parseDiscount(initialData?.discount), pricingTiers));
+  const [showDiscountProblem, setShowDiscountProblem] = useState(false);
+  const discountSectionRef = useRef<HTMLDivElement>(null);
 
   const [images, setImages] = useState<string[]>(() => {
     return parseImageField(initialData?.image);
@@ -145,6 +133,8 @@ export default function TourForm({ initialData, onSave, saving }: TourFormProps)
   });
 
   const [childDiscountTiers, setChildDiscountTiers] = useState<ChildDiscountFormTier[]>([]);
+  // Existing tours save their child tiers separately; this copy feeds the discount preview.
+  const [managedChildTiers, setManagedChildTiers] = useState<ChildDiscountFormTier[]>([]);
   const [participantPrices, setParticipantPrices] = useState(() => {
     const source = initialData?.participantPrices ?? {};
     return {
@@ -162,11 +152,18 @@ export default function TourForm({ initialData, onSave, saving }: TourFormProps)
 
   const isCreateMode = !initialData?.id;
 
+  const discountPricing: DiscountPricingInput = {
+    basePrice: form.price === '' || form.price === null ? null : Number(form.price),
+    pricingTiers,
+    participantPrices: Object.fromEntries(
+      Object.entries(participantPrices).filter(([, value]) => value.isActive),
+    ),
+  };
+
   const currentFormFingerprint = JSON.stringify({
     form,
     pricingTiers,
     discount,
-    showDiscount,
     images,
     itinerary,
     faqs,
@@ -283,6 +280,12 @@ export default function TourForm({ initialData, onSave, saving }: TourFormProps)
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
+    if (getDiscountProblem(discount, discountPricing)) {
+      setShowDiscountProblem(true);
+      discountSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
     const description = locale === 'de'
       ? `${stripPricingTable(form.description)}${pricingTiers.length > 0 ? `\n${buildPricingTable(pricingTiers)}` : ''}`
       : form.description;
@@ -295,9 +298,9 @@ export default function TourForm({ initialData, onSave, saving }: TourFormProps)
       price: t.pricePerPerson,
     }));
 
-    let discountToSave: Discount | null = null;
-    if (showDiscount && discount.active) {
-      discountToSave = { ...discount, pricingTiers: pricingTierEntries };
+    let discountToSave: TourDiscount | null = null;
+    if (discount.active) {
+      discountToSave = { ...cleanDiscount(discount, pricingTiers.length), pricingTiers: pricingTierEntries };
     } else if (pricingTierEntries.length > 0) {
       // No active discount but we still need to persist pricing tiers
       discountToSave = { active: false, percentage: 0, pricingTiers: pricingTierEntries };
@@ -531,70 +534,20 @@ export default function TourForm({ initialData, onSave, saving }: TourFormProps)
       </details>
 
       {initialData?.id ? (
-        <ChildDiscountManager tourId={initialData.id} styles={styles} />
+        <ChildDiscountManager tourId={initialData.id} styles={styles} onTiersChange={setManagedChildTiers} />
       ) : (
         <ChildDiscountEditor tiers={childDiscountTiers} onChange={setChildDiscountTiers} styles={styles} />
       )}
 
-      <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>Rabatt / Sale</h2>
-        <label className={styles.checkboxLabel}>
-          <input type="checkbox" checked={showDiscount} onChange={e => { setShowDiscount(e.target.checked); if (!e.target.checked) setDiscount({ active: false, percentage: 0 }); }} />
-          <span>Rabatt aktivieren</span>
-        </label>
-        {showDiscount && (
-          <div className={styles.discountEditor}>
-            <div className={styles.field}>
-              <label className={styles.label}>Rabatt in %</label>
-              <input className={styles.input} type="number" min="0" max="100" value={discount.percentage} onChange={e => setDiscount(prev => ({ ...prev, active: true, percentage: parseInt(e.target.value) || 0 }))} />
-            </div>
-            {pricingTiers.length > 0 && (
-              <>
-                <p style={{ fontSize: '12px', color: 'var(--color-text-3)', margin: 'var(--space-3) 0' }}>
-                  Optional: Überschreibe den reduzierten Preis pro Preisstufe (lassen leer für automatische Berechnung).
-                </p>
-                <div className={styles.pricingTable}>
-                  <div className={styles.pricingHeader}>
-                    <span>Preisstufe</span>
-                    <span>Aktionspreis (€)</span>
-                    <span></span>
-                  </div>
-                  {pricingTiers.map((tier, i) => (
-                    <div key={i} className={styles.pricingRow}>
-                      <span style={{ fontSize: '13px', color: 'var(--color-text-2)' }}>
-                        {tier.minGuests}–{tier.maxGuests} Personen · {tier.pricePerPerson}€
-                      </span>
-                      <input
-                        type="number"
-                        min="0"
-                        className={styles.pricingPrice}
-                        value={discount.tierPrices?.[i] ?? ''}
-                        onChange={e => {
-                          const val = e.target.value === '' ? null : parseInt(e.target.value) || 0;
-                          setDiscount(prev => {
-                            const tp = [...(prev.tierPrices ?? [])];
-                            tp[i] = val;
-                            return { ...prev, active: true, tierPrices: tp };
-                          });
-                        }}
-                        placeholder="Auto"
-                      />
-                      <button type="button" className={styles.removeTierBtn} onClick={() => {
-                        setDiscount(prev => {
-                          const tp = [...(prev.tierPrices ?? [])];
-                          tp[i] = null;
-                          return { ...prev, tierPrices: tp };
-                        });
-                      }}>
-                        ✕
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        )}
+      <div className={styles.section} ref={discountSectionRef}>
+        <h2 className={styles.sectionTitle}>{t('discountTitle')}</h2>
+        <DiscountEditor
+          discount={discount}
+          onChange={setDiscount}
+          childDiscounts={isCreateMode ? childDiscountTiers.map(childTierToRow) : managedChildTiers.map(childTierToRow)}
+          showProblem={showDiscountProblem}
+          {...discountPricing}
+        />
       </div>
 
       <details className={`${styles.section} ${styles.collapsibleSection}`}>

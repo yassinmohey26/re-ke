@@ -3,6 +3,9 @@ import { auth } from '@/auth';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { isTourSortOrderSupported } from '@/lib/data/tours';
 import { sanitizeChildDiscountInput, type ChildDiscountInput } from '@/lib/child-discounts';
+import { parseDiscount } from '@/lib/tour-discount';
+import { getTourStartingPrice } from '@/lib/tour-pricing';
+import { normalizeParticipantPrices } from '@/lib/participant-pricing';
 import { revalidateTourPages } from './revalidate';
 
 function sanitizeItinerary(value: unknown): { title: string; content: string }[] {
@@ -65,7 +68,7 @@ export async function GET() {
   if (tours.length === 0) return NextResponse.json([]);
 
   const tourIds = tours.map((tour) => tour.id);
-  const [{ data: translations }, { data: childDiscounts }] = await Promise.all([
+  const [{ data: translations }, { data: childDiscounts }, { data: participantRows }] = await Promise.all([
     supabase
       .from('content_translations')
       .select('row_id, locale, name, short_description, description')
@@ -75,6 +78,11 @@ export async function GET() {
       .from('tour_child_discounts')
       .select('tour_id')
       .in('tour_id', tourIds),
+    supabase
+      .from('tour_participant_prices')
+      .select('*')
+      .in('tour_id', tourIds)
+      .eq('is_active', true),
   ]);
 
   const supportedLocales = ['de', 'en', 'fr', 'hu', 'ru', 'ar'] as const;
@@ -122,6 +130,13 @@ export async function GET() {
     return {
       ...tour,
       adminMeta: {
+        startingPrice: getTourStartingPrice({
+          basePrice: tour.price == null ? null : Number(tour.price),
+          maxGuests: tour.max_guests ?? 8,
+          discount: parseDiscount(tour.discount),
+          baseDescription: tour.description,
+          participantPrices: normalizeParticipantPrices((participantRows ?? []).filter((row) => row.tour_id === tour.id)),
+        }),
         translationStatus,
         completeness: {
           percent: Math.round((completeCount / Object.keys(checks).length) * 100),
@@ -159,7 +174,7 @@ export async function POST(request: NextRequest) {
       active: body.active !== false,
       faqs,
     };
-    if (body.discount !== undefined) tourRow.discount = body.discount;
+    if (body.discount !== undefined) tourRow.discount = parseDiscount(body.discount);
     if (body.meetingPoint !== undefined) tourRow.meeting_point = body.meetingPoint;
     if (body.pickupTimeSlots !== undefined) tourRow.pickup_time_slots = body.pickupTimeSlots;
 

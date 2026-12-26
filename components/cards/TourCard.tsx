@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import styles from './TourCard.module.css';
 import type { Tour } from '@/lib/data/tours';
 import { getTourStartingPrice } from '@/lib/tour-pricing';
+import { formatMoney } from '@/lib/tour-discount';
 
 export default async function TourCard({
   tour,
@@ -47,8 +48,8 @@ export default async function TourCard({
             <div style={{ position: 'absolute', inset: 0, background: 'var(--color-accent)' }} />
           )}
           <span className={styles.categoryBadge}>{displayCat}</span>
-          {tour.discount?.active && (
-            <span className={styles.saleBadge}>-{tour.discount.percentage}%</span>
+          {startingPrice?.discountPercent && (
+            <span className={styles.saleBadge}>-{startingPrice.discountPercent}%</span>
           )}
         </div>
       </Link>
@@ -67,11 +68,11 @@ export default async function TourCard({
             <span className={styles.price}>
               {startingPrice.hasSale ? (
                 <>
-                  <span className={styles.oldPrice}>{t('from')} {startingPrice.original} EUR</span>{' '}
-                  <span className={styles.salePrice}>{t('from')} {startingPrice.price} EUR</span>
+                  <span className={styles.oldPrice}>{t('from')} {formatMoney(startingPrice.original)} EUR</span>{' '}
+                  <span className={styles.salePrice}>{t('from')} {formatMoney(startingPrice.price)} EUR</span>
                 </>
               ) : (
-                <>{t('from')} {startingPrice.price} EUR</>
+                <>{t('from')} {formatMoney(startingPrice.price)} EUR</>
               )}
             </span>
           ) : (

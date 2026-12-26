@@ -660,8 +660,8 @@ export default function ToursClient({ tours, destinationTourIds = {}, locale, he
                         loader={tour.images[0].includes('cloudinary.com') ? cloudinaryLoader : undefined}
                       />
                     )}
-                    {tour.discount?.active && (
-                      <span className={styles.saleBadge}>-{tour.discount.percentage}%</span>
+                    {displayPrice?.discountPercent && (
+                      <span className={styles.saleBadge}>-{displayPrice.discountPercent}%</span>
                     )}
                   </div>
                   <div className={styles.cardBody}>

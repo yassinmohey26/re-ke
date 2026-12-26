@@ -6,6 +6,7 @@ import { createBookingSchema, type BookingFormData } from '@/lib/validations';
 import { submitBooking } from '@/lib/actions';
 import type { PricingTier } from '@/lib/pricing-table';
 import { resolveTourUnitPrices } from '@/lib/tour-pricing';
+import { formatMoney, type TourDiscount } from '@/lib/tour-discount';
 import CheckoutButton from '@/components/checkout/CheckoutButton';
 import type { ParticipantPrice } from '@/lib/participant-pricing';
 import { calculateTransferSurcharge } from '@/lib/transfer-pricing';
@@ -31,20 +32,13 @@ interface Extra {
   price: number;
 }
 
-interface Discount {
-  active: boolean;
-  percentage: number;
-  tierPrices?: (number | null)[];
-  childTiers?: { label: string; price: string }[];
-}
-
 interface BookingFormProps {
   tourSlug: string;
   tourName: string;
   pricePerPerson?: number | null;
   maxGuests?: number;
   pricingTiers?: PricingTier[];
-  discount?: Discount | null;
+  discount?: TourDiscount | null;
   childDiscounts?: TourChildDiscount[];
   extras?: Extra[];
   destinations?: { slug: string; name: string }[];
@@ -503,14 +497,14 @@ export default function BookingForm({
           <div style={{ marginBottom: 4 }}>
             {unitPrices.adultBeforeDiscount != null && dynamicPricePerPerson < unitPrices.adultBeforeDiscount && (
               <span style={{ textDecoration: 'line-through', color: 'var(--color-text-5)', marginInlineEnd: 8 }}>
-                {t('pricePerPerson', { price: unitPrices.adultBeforeDiscount })}
+                {t('pricePerPerson', { price: formatMoney(unitPrices.adultBeforeDiscount) })}
               </span>
             )}
-            {t('pricePerPerson', { price: dynamicPricePerPerson })}
+            {t('pricePerPerson', { price: formatMoney(dynamicPricePerPerson) })}
           </div>
           {adults > 0 && (
             <div style={{ fontSize: 13, color: 'var(--color-text-2)' }}>
-              {adults} × {dynamicPricePerPerson} € {t('priceBreakdownAdults')}
+              {adults} × {formatMoney(dynamicPricePerPerson)} € {t('priceBreakdownAdults')}
               {childrenCount > 0 && (
                 <span> + {childrenCount} × {(unitPrices.child ?? 0).toFixed(2)} € {t('priceBreakdownChildren')}</span>
               )}

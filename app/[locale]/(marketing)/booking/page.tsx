@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import BookingForm from '@/components/forms/BookingForm';
 import type { TourChildDiscount } from '@/lib/child-discounts';
+import type { TourDiscount } from '@/lib/tour-discount';
 import styles from './page.module.css';
 
 interface TourExtra {
@@ -15,19 +16,12 @@ interface TourExtra {
   price: number;
 }
 
-interface Discount {
-  active: boolean;
-  percentage: number;
-  tierPrices?: number[];
-  childTiers?: { label: string; price: string }[];
-}
-
 interface TourInfo {
   name: string;
   price: number | null;
   maxGuests: number;
   pricingTiers: { minGuests: number; maxGuests: number; pricePerPerson: number }[];
-  discount: Discount | null;
+  discount: TourDiscount | null;
   childDiscounts?: TourChildDiscount[];
   extras: TourExtra[];
   participantPrices?: Partial<Record<'adult' | 'child' | 'infant', { personType: 'adult' | 'child' | 'infant'; price: number; currency: string; minAge: number; maxAge: number; isActive: boolean }>>;

@@ -6,6 +6,7 @@ import {
 } from '@/lib/child-discounts';
 import type { ParticipantPrice } from '@/lib/participant-pricing';
 import { getExtraText, isExtraLocale } from '@/lib/tour-extras';
+import { parseDiscount, type TourDiscount } from '@/lib/tour-discount';
 
 const db = getSupabaseAdmin();
 
@@ -108,20 +109,7 @@ export function formatMeetingPoint(
   return template.replace(/\{time\}/g, joined);
 }
 
-export interface PricingTierEntry {
-  min: number;
-  max: number;
-  price: number;
-  vehicle?: 'sedan' | 'minibus' | 'speedboat' | 'boat';
-}
-
-export interface Discount {
-  active: boolean;
-  percentage: number;
-  tierPrices?: (number | null)[];
-  childTiers?: { label: string; price: string }[];
-  pricingTiers?: PricingTierEntry[];
-}
+export type { TourDiscount as Discount, PricingTierEntry } from '@/lib/tour-discount';
 
 export interface Tour {
   id: string;
@@ -151,7 +139,7 @@ export interface Tour {
   images: string[];
   meetingPoint: string;
   featured: boolean;
-  discount: Discount | null;
+  discount: TourDiscount | null;
   /** Age-based child pricing tiers (DB rows or runtime default fallback). */
   childDiscounts: TourChildDiscount[];
   participantPrices?: Partial<Record<'adult' | 'child' | 'infant', ParticipantPrice>>;
@@ -213,35 +201,6 @@ function parseImages(val: unknown): string[] {
     return val.startsWith('http') ? [val] : [];
   }
   return [];
-}
-
-function parseDiscount(val: unknown): Discount | null {
-  if (!val) return null;
-  if (typeof val === 'object' && val !== null) {
-    const d = val as Record<string, unknown>;
-    const pricingTiers = Array.isArray(d.pricingTiers)
-      ? (d.pricingTiers as PricingTierEntry[])
-      : undefined;
-    if (d.active === true && typeof d.percentage === 'number') {
-      return {
-        active: true,
-        percentage: d.percentage,
-        tierPrices: Array.isArray(d.tierPrices)
-          ? d.tierPrices.map((price: unknown) => price == null ? null : Number(price))
-          : undefined,
-        childTiers: Array.isArray(d.childTiers) ? d.childTiers : undefined,
-        pricingTiers,
-      };
-    }
-    return { active: false, percentage: 0, childTiers: Array.isArray(d.childTiers) ? d.childTiers : undefined, pricingTiers };
-  }
-  if (typeof val === 'string') {
-    try {
-      const parsed = JSON.parse(val);
-      return parseDiscount(parsed);
-    } catch {}
-  }
-  return null;
 }
 
 function stripEmoji(s: string): string {

@@ -393,14 +393,6 @@
   background: var(--color-accent-soft);
 }
 
-.discountEditor {
-  margin-top: var(--space-4);
-  padding: var(--space-4);
-  border: 2px solid #f97316;
-  border-radius: var(--radius-md);
-  background: #fff7ed;
-}
-
 /* Keep long editor tables readable without changing their data or controls. */
 .section table {
   width: 100%;
@@ -423,11 +415,6 @@
 .managerTable {
   width: 100%;
 }
-[data-theme="dark"] .discountEditor {
-  background: rgba(249, 115, 22, 0.12);
-  border-color: rgba(249, 115, 22, 0.5);
-}
-
 .langTabs {
   display: flex;
   gap: 0;

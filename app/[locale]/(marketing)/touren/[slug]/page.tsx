@@ -96,6 +96,14 @@ export default async function TourDetailPage({ params }: Props) {
 
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hurghada-reiseplaner.at';
 
+  const startingPrice = getTourStartingPrice({
+    basePrice: tour.price,
+    maxGuests: tour.maxGuests,
+    discount: tour.discount,
+    baseDescription: tour.rawDescription,
+    participantPrices: tour.participantPrices,
+  });
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'TouristTrip',
@@ -110,7 +118,7 @@ export default async function TourDetailPage({ params }: Props) {
     },
     offers: {
       '@type': 'Offer',
-      price: tour.price ?? undefined,
+      price: startingPrice?.price ?? undefined,
       priceCurrency: 'EUR',
       availability: 'https://schema.org/InStock',
       url: `${baseUrl}/${locale}/touren/${slug}`,
@@ -162,14 +170,6 @@ export default async function TourDetailPage({ params }: Props) {
   // not contain the <table> at all, which would make parsePricingTiers return [].
   const pricingTiers = getTourPricingTiers(tour.discount, tour.rawDescription);
   const hasPricing = pricingTiers.length > 0;
-  const startingPrice = getTourStartingPrice({
-    basePrice: tour.price,
-    maxGuests: tour.maxGuests,
-    discount: tour.discount,
-    baseDescription: tour.rawDescription,
-    participantPrices: tour.participantPrices,
-  });
-
   return (
     <>
       <JsonLd data={jsonLd} />
@@ -316,7 +316,7 @@ export default async function TourDetailPage({ params }: Props) {
                 )}
 
                 {/* Child Discount */}
-                <TourDiscountTable childDiscounts={tour.childDiscounts} locale={locale} />
+                <TourDiscountTable />
 
                 {/* Included / Not Included */}
                 <div className={styles.includedGrid}>

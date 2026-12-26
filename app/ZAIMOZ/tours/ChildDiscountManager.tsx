@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { ChildDiscountType } from '@/lib/child-discounts';
+import type { ChildDiscountType, TourChildDiscount } from '@/lib/child-discounts';
 
 export interface ChildDiscountFormTier {
   id?: string;
@@ -15,6 +15,7 @@ export interface ChildDiscountFormTier {
 interface ChildDiscountManagerProps {
   tourId: string;
   styles: { [key: string]: string };
+  onTiersChange?: (tiers: ChildDiscountFormTier[]) => void;
 }
 
 interface ChildDiscountManagerCreateProps {
@@ -39,6 +40,16 @@ function dbRowToForm(row: Record<string, unknown>): ChildDiscountFormTier {
     discountType: row.discount_type as ChildDiscountType,
     discountValue: row.discount_value == null ? null : Number(row.discount_value),
     sortOrder: Number(row.sort_order ?? 0),
+  };
+}
+
+export function childTierToRow(tier: ChildDiscountFormTier): TourChildDiscount {
+  return {
+    age_from: tier.ageFrom,
+    age_to: tier.ageTo,
+    discount_type: tier.discountType,
+    discount_value: tier.discountValue,
+    sort_order: tier.sortOrder,
   };
 }
 
@@ -163,7 +174,7 @@ function TierEditor({
           }}
         >
           <option value="free">Kostenlos</option>
-          <option value="percentage">Prozent</option>
+          <option value="percentage">Rabatt in Prozent</option>
           <option value="full_price">Voller Preis</option>
           <option value="fixed_price">Fester Preis (€)</option>
         </select>
@@ -171,7 +182,7 @@ function TierEditor({
       {showValue && (
         <div className={styles.field}>
           <label className={styles.label}>
-            {form.discountType === 'percentage' ? 'Prozent' : 'Preis (€)'}
+            {form.discountType === 'percentage' ? 'Rabatt in %' : 'Preis (€)'}
           </label>
           <input
             className={styles.input}
@@ -317,12 +328,16 @@ export function ChildDiscountEditor({
   );
 }
 
-export default function ChildDiscountManager({ tourId, styles }: ChildDiscountManagerProps) {
+export default function ChildDiscountManager({ tourId, styles, onTiersChange }: ChildDiscountManagerProps) {
   const [tiers, setTiers] = useState<ChildDiscountFormTier[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingIndex, setEditingIndex] = useState<number | 'new' | null>(null);
   const [form, setForm] = useState<ChildDiscountFormTier>(emptyTier());
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    onTiersChange?.(tiers);
+  }, [tiers, onTiersChange]);
 
   useEffect(() => {
     load();

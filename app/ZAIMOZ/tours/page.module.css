@@ -487,3 +487,17 @@
     min-width: 0;
   }
 }
+
+.salePrice s,
+.salePrice strong {
+  display: block;
+}
+
+.salePrice s {
+  color: var(--color-text-3);
+  font-size: 12px;
+}
+
+.salePrice strong {
+  color: #dc2626;
+}

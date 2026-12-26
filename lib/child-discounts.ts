@@ -176,8 +176,9 @@ export function computeTierPrice(tier: TourChildDiscount, adultPrice: number): n
     case 'free':
       return 0;
     case 'percentage': {
+      // The value is the reduction, as labelled on the site: 30 = "30% off".
       const pct = tier.discount_value ?? 50;
-      return Math.round(adultPrice * (pct / 100));
+      return Math.round(adultPrice * (1 - pct / 100));
     }
     case 'full_price':
       return adultPrice;

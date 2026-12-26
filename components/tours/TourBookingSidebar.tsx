@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useTourBooking } from './TourBookingContext';
+import { formatMoney } from '@/lib/tour-discount';
 import { getBookingAgeLabels, type ChildDiscountLocale } from '@/lib/child-discounts';
 import styles from '@/app/[locale]/(marketing)/touren/[slug]/page.module.css';
 
@@ -81,7 +82,7 @@ export default function TourBookingSidebar({ styles: css }: { styles: Record<str
   let breakdown = null;
   if (breakdownPrice != null) {
     const parts: string[] = [];
-    if (adults > 0) parts.push(`${adults} × ${breakdownPrice} €`);
+    if (adults > 0) parts.push(`${adults} × ${formatMoney(breakdownPrice)} €`);
     if (childrenCount > 0) {
       parts.push(`${childrenCount} × ${(childPricePerPerson ?? 0).toFixed(2)} €`);
     }
@@ -105,14 +106,14 @@ export default function TourBookingSidebar({ styles: css }: { styles: Record<str
       {salePricePerPerson != null || pricePerPerson != null ? (
         <div className={css.bookingPriceBlock}>
           {hasSale && pricePerPerson != null && (
-            <span className={css.bookingOriginalPrice}>{pricePerPerson} EUR</span>
+            <span className={css.bookingOriginalPrice}>{formatMoney(pricePerPerson)} EUR</span>
           )}
-          <span className={`${css.bookingCurrentPrice} ${hasSale ? css.salePrice : ''}`}>{displayPrice} EUR</span>
+          <span className={`${css.bookingCurrentPrice} ${hasSale ? css.salePrice : ''}`}>{formatMoney(displayPrice)} EUR</span>
           <span className={css.bookingPricePer}>{t('perPerson')}</span>
           {breakdown}
           {guests > 1 && total != null && !breakdown && (
             <span className={css.bookingTotalLine}>
-              {guests} × {displayPrice} EUR = <strong>{total.toFixed(2)} EUR</strong>
+              {guests} × {formatMoney(displayPrice)} EUR = <strong>{total.toFixed(2)} EUR</strong>
             </span>
           )}
         </div>

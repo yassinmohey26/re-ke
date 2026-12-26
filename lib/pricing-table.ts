@@ -172,18 +172,6 @@ export function getPriceForGuests(
   return tiers[tiers.length - 1].pricePerPerson;
 }
 
-export function applyDiscount(
-  price: number,
-  discount: { active: boolean; percentage: number; tierPrices?: (number | null)[] } | null,
-  tierIndex?: number,
-): number {
-  if (!discount?.active) return price;
-  if (tierIndex != null && discount.tierPrices?.[tierIndex] != null) {
-    return discount.tierPrices[tierIndex];
-  }
-  return Math.round(price * (1 - discount.percentage / 100));
-}
-
 export function buildPricingTable(tiers: PricingTier[]): string {
   let html = '<table class="tour-pricing-table"><thead><tr><th>Teilnehmer</th><th>Preis pro Person</th></tr></thead><tbody>';
   for (const tier of tiers) {

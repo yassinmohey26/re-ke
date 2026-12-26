@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useTourBooking } from './TourBookingContext';
-import { applyDiscount } from '@/lib/pricing-table';
+import { applyDiscount, formatMoney } from '@/lib/tour-discount';
 import styles from '@/app/[locale]/(marketing)/touren/[slug]/page.module.css';
 
 export default function InteractivePricingTable() {
@@ -43,10 +43,10 @@ export default function InteractivePricingTable() {
                   <td className={styles.pricingCellPrice}>
                     {hasSale ? (
                       <>
-                        <span className={styles.saleOriginalPrice}>{tier.pricePerPerson} €</span>{' '}
-                        <span className={styles.salePrice}>{salePrice} €</span>
+                        <span className={styles.saleOriginalPrice}>{formatMoney(tier.pricePerPerson)} €</span>{' '}
+                        <span className={styles.salePrice}>{formatMoney(salePrice)} €</span>
                       </>
-                    ) : tier.pricePerPerson === 0 ? t('free') : `${tier.pricePerPerson} €`}
+                    ) : tier.pricePerPerson === 0 ? t('free') : `${formatMoney(tier.pricePerPerson)} €`}
                     {isTierActive(tier.minGuests, tier.maxGuests) && (
                       <span className={styles.pricingActiveLabel}>{t('yourPrice')}</span>
                     )}

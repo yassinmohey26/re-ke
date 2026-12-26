@@ -20,6 +20,7 @@ interface TourBookingContextValue {
   pricePerPerson: number | null;
   salePricePerPerson: number | null;
   childPricePerPerson: number | null;
+  childPriceBeforeDiscount: number | null;
   infantPricePerPerson: number | null;
   hasSale: boolean;
   adults: number;
@@ -118,6 +119,7 @@ export function TourBookingProvider({
       pricePerPerson,
       salePricePerPerson,
       childPricePerPerson: unitPrices.child,
+      childPriceBeforeDiscount: unitPrices.childBeforeDiscount,
       infantPricePerPerson: unitPrices.infant,
       hasSale,
       adults,
