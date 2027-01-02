@@ -7,7 +7,7 @@
 // To turn everything off after the holidays: set this to `false`.
 // To remove it completely: revert the "Christmas decorations" commit
 // (the version before it is the pre-Christmas site).
-export const CHRISTMAS_THEME = true;
+export const CHRISTMAS_THEME = false;
 
 // New Year 2027 at midnight in Vienna (the agency's time zone).
 export const NEW_YEAR_AT = Date.parse('2027-01-01T00:00:00+01:00');
